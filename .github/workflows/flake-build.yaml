@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: ["26.05", "unstable"]
+        target: ["26.11", "unstable"]
         os: ["ubuntu", "macos"]
 
     runs-on: ${{ matrix.os }}-latest
