@@ -1,4 +1,4 @@
-{ callPackage, path, lib, stdenv, nodejs_24, fetchPnpmDeps, pnpmConfigHook }:
+{ callPackage, dart-sass, path, lib, stdenv, nodejs_24, fetchPnpmDeps, pnpmConfigHook }:
 
 { config, data }:
 
@@ -7,8 +7,8 @@ let
   # pin pnpm version to avoid hash mismatches with differing pnpm versions
   # on nixos stable and unstable
   pnpm = callPackage (path + "/pkgs/development/tools/pnpm/generic.nix") {
-    version = "11.9.0";
-    hash = "sha256-K1Z6pmAmI4B4rC4KM77D/r1g6WKYeqxpdFbzGAgZsoc=";
+    version = "11.27.0";
+    hash = "sha256-QKMlFaJVB/jyJt+74lOA4vBTlEwuzGTAwcuYtBy7ke8=";
     knownVulnerabilities = [ ];
     nodejs = null;
   };
@@ -41,11 +41,12 @@ stdenv.mkDerivation (finalAttrs: {
   pnpmDeps = fetchPnpmDeps {
     inherit (finalAttrs) pname version src;
     inherit pnpm;
-    fetcherVersion = 4;
-    hash = "sha256-W7PVpWspEJiZFHJm7btzo4L9JVj+UmNn76mWF/al1cY=";
+    fetcherVersion = 5;
+    hash = "sha256-8sdkwjGY2PH9LUI7YAWRuvpIhSKykS9sTmn0TkVIggs=";
   };
 
   nativeBuildInputs = [
+    dart-sass
     nodejs_24
     pnpm
     pnpmConfigHook
@@ -54,6 +55,9 @@ stdenv.mkDerivation (finalAttrs: {
   __darwinAllowLocalNetworking = true;
 
   buildPhase = ''
+    substituteInPlace node_modules/.pnpm/sass-embedded@*/node_modules/sass-embedded/dist/lib/src/compiler-path.js \
+      --replace-fail 'compilerCommand = (() => {' 'compilerCommand = (() => { return ["dart-sass"];'
+
     pnpm run build:ci --base-href ${config.baseHref}
   '';
 
