@@ -1,4 +1,4 @@
-{ callPackage, path, lib, stdenv, nodejs_24, fetchPnpmDeps, pnpmConfigHook }:
+{ callPackage, dart-sass, path, lib, stdenv, nodejs_24, fetchPnpmDeps, pnpmConfigHook }:
 
 { config, data }:
 
@@ -46,6 +46,7 @@ stdenv.mkDerivation (finalAttrs: {
   };
 
   nativeBuildInputs = [
+    dart-sass
     nodejs_24
     pnpm
     pnpmConfigHook
@@ -54,6 +55,9 @@ stdenv.mkDerivation (finalAttrs: {
   __darwinAllowLocalNetworking = true;
 
   buildPhase = ''
+    substituteInPlace node_modules/.pnpm/sass-embedded@*/node_modules/sass-embedded/dist/lib/src/compiler-path.js \
+      --replace-fail 'compilerCommand = (() => {' 'compilerCommand = (() => { return ["dart-sass"];'
+
     pnpm run build:ci --base-href ${config.baseHref}
   '';
 
